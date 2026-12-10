@@ -10,86 +10,89 @@
 </head>
 <body>
     <div id="app">
+        <header class="site-header">
+            <h1>{{ siteName }}</h1>
 
-        <h1>{{ siteName }}</h1>
+            <p>{{ message }} in {{ location }}</p>
 
-        <p>{{ message }} in {{ location }}</p>
+            <p>Browse our {{ totalLessons }} available lessons
+                with a total of {{ totalSpaces }} available spaces.</p>
 
-        <p>Browse our {{ totalLessons }} available lessons
-            with a total of {{ totalSpaces }} available spaces.</p>
+            <button v-on:click="toggleCart" v-bind:disabled="cart.length === 0 && displayCart === false">
+                <span v-if="displayCart">Back to lessons</span>
+                <span v-else >Shopping cart ({{ cart.length }})</span>
+            </button>
+        </header>
 
-        <button v-on:click="toggleCart" v-bind:disabled="cart.length === 0 && displayCart === false">
-            <span v-if="displayCart">Back to lessons</span>
-            <span v-else >Shopping cart ({{ cart.length }})</span>
-        </button>
         <section v-if="!displayCart">
-            <label for="search">Search lessons:</label>
-            <label for="teacher">Teacher:</label>
+            <div class="filter-controls">
+            
+                <label for="teacher">Teacher:</label>
 
-            <select id="teacher" v-model="selectedTeacherId">
-                <option v-bind:value="null">All teachers</option>
+                <select id="teacher" v-model="selectedTeacherId">
+                    <option v-bind:value="null">All teachers</option>
 
-                <option
-                    v-for="teacher in teachers"
-                    v-bind:key="teacher.id"
-                    v-bind:value="teacher.id"
+                    <option
+                        v-for="teacher in teachers"
+                        v-bind:key="teacher.id"
+                        v-bind:value="teacher.id"
+                    >
+                        {{ teacher.firstName }} {{ teacher.lastName }}
+                    </option>
+                </select>
+                
+                <label for="search">Search lessons:</label>
+
+                <input
+                    id="search"
+                    type="text"
+                    v-model="searchTerm"
+                    v-on:input="searchLessons"
+                    placeholder="Search lessons..."
                 >
-                    {{ teacher.firstName }} {{ teacher.lastName }}
-                </option>
-            </select>
 
-            <input
-                id="search"
-                type="text"
-                v-model="searchTerm"
-                v-on:input="searchLessons"
-                placeholder="Search lessons..."
-            >
+                <label for="sortAttribute">Sort by:</label>
 
-            <label for="sortAttribute">Sort by:</label>
+                <select id="sortAttribute" v-model="sortAttribute">
+                    <option value="subject">Subject</option>
+                    <option value="location">Location</option>
+                    <option value="price">Price</option>
+                    <option value="spaces">Availability</option>
+                </select>
 
-            <select id="sortAttribute" v-model="sortAttribute">
-                <option value="subject">Subject</option>
-                <option value="location">Location</option>
-                <option value="price">Price</option>
-                <option value="spaces">Availability</option>
-            </select>
+                <label>
+                    <input type="radio" v-model="sortOrder" value="ascending">
+                    Ascending
+                </label>
 
-            <label>
-                <input type="radio" v-model="sortOrder" value="ascending">
-                Ascending
-            </label>
-
-            <label>
-                <input type="radio" v-model="sortOrder" value="descending">
-                Descending
-            </label>
-
-            <p>Selected attribute: {{ sortAttribute }}</p>
-            <p>Selected order: {{ sortOrder }}</p>
-
-            <p>Cart: {{ cart }}</p>
+                <label>
+                    <input type="radio" v-model="sortOrder" value="descending">
+                    Descending
+                </label>
+            </div>
 
             <p v-if="sortedLessons.length === 0">No matching lessons found.</p>
 
-            <article class="lesson-card" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
-                <i class="fa" v-bind:class="lesson.icon"></i>
-                <h2>{{ lesson.subject }}</h2>
-                <p>Location: {{ lesson.location }}</p>
-                <p>Price: {{ lesson.price.toFixed(2) }}</p>
-                <p>Available spaces: {{ lesson.spaces }}</p>
-                <p>Taught by: {{ lesson.teacherFirstName }} {{ lesson.teacherLastName }}</p>
-                <button v-on:click="addToCart(lesson)" v-bind:disabled="canAddToCart(lesson) === false">
-                    Add to cart
-                </button>
-                <button v-on:click="removeFromCart(lesson)" v-bind:disabled="canRemoveFromCart(lesson) === false">
-                    Remove
-                </button>
-            </article>
+            <div class="lesson-grid">
+                <article class="lesson-card" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
+                    <i class="fa" v-bind:class="lesson.icon"></i>
+                    <h2>{{ lesson.subject }}</h2>
+                    <p>Location: {{ lesson.location }}</p>
+                    <p>Price: £ {{ lesson.price.toFixed(2) }}</p>
+                    <p>Available spaces: {{ lesson.spaces }}</p>
+                    <p>Taught by: {{ lesson.teacherFirstName }} {{ lesson.teacherLastName }}</p>
+                    <button v-on:click="addToCart(lesson)" v-bind:disabled="canAddToCart(lesson) === false">
+                        Add to cart
+                    </button>
+                    <button v-on:click="removeFromCart(lesson)" v-bind:disabled="canRemoveFromCart(lesson) === false">
+                        Remove
+                    </button>
+                </article>
+            </div>
 
         </section>
 
-        <section v-else>
+        <section v-else class="cart-section">
 
             <h2>Your shopping cart</h2>
 
@@ -97,7 +100,7 @@
             <article class="lesson-card-cart" v-for="lesson in cartLessons" v-bind:key="lesson.id">
                 <h3>{{ lesson.subject }}</h3>
                 <p>Quantity: {{ quantityCheck(lesson) }}</p>
-                <h3>Subtotal: {{ subTotal(lesson).toFixed(2) }}</h3>
+                <h3>Subtotal: £ {{ subTotal(lesson).toFixed(2) }}</h3>
                 <button v-on:click="addToCart(lesson)" v-bind:disabled="canAddToCart(lesson) === false">
                     Add
                 </button>
@@ -106,24 +109,25 @@
                 </button>
             </article>  
             
-            <h2>Total: {{ cartTotal.toFixed(2) }}</h2>
+            <h2>Total: £ {{ cartTotal.toFixed(2) }}</h2>
+            
+            <div class="checkout-panel">
+                <h2>Checkout</h2>
 
-            <h2>Checkout</h2>
+                <label for="customerName">Name:</label>
+                <input id="customerName" type="text"
+                    v-model="customerName">
 
-            <label for="customerName">Name:</label>
-            <input id="customerName" type="text"
-                v-model="customerName">
+                <label for="customerPhone">Phone number:</label>
+                <input id="customerPhone" type="tel"
+                    v-model="customerPhone">
 
-            <label for="customerPhone">Phone number:</label>
-            <input id="customerPhone" type="tel"
-                v-model="customerPhone">
+                <button v-on:click="placeOrder" v-bind:disabled="canCheckout === false">
+                    Place order
+                </button>
 
-            <button v-on:click="placeOrder" v-bind:disabled="canCheckout === false">
-                Place order
-            </button>
-
-            <h2 v-if="orderConfirmed">Your order has been confirmed!</h2>
-
+                <h2 v-if="orderConfirmed">Your order has been confirmed!</h2>
+            </div>
         </section>
         
         
