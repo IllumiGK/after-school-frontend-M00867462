@@ -123,7 +123,8 @@
                     v-model="customerPhone">
 
                 <button v-on:click="placeOrder" v-bind:disabled="canCheckout === false">
-                    Place order
+                    <span v-if="isSubmitting">Processing order...</span>
+                    <span v-else>Place order</span>
                 </button>
 
                 <h2 v-if="orderConfirmed">Your order has been confirmed!</h2>

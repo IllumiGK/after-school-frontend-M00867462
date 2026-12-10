@@ -18,6 +18,7 @@ const myApp = createApp({
             searchResultIds: null,
             teachers: [],
             selectedTeacherId: null,
+            isSubmitting: false,
             lessons: []
         };
     },
@@ -107,13 +108,23 @@ const myApp = createApp({
             return total;
         },
         canCheckout() {
-            return /^[A-Za-z]+$/.test(this.customerName) && /^[0-9]+$/.test(this.customerPhone) && this.cart.length > 0;
+            return /^[A-Za-z]+$/.test(this.customerName) && /^[0-9]+$/.test(this.customerPhone) && this.cart.length > 0 && !this.isSubmitting;
         }
     },
     methods: {
         async fetchLessons() {
-            const response = await fetch(API_URL + "/lessons");
-            this.lessons = await response.json();
+            try {
+                const response = await fetch(API_URL + "/lessons");
+
+                if (!response.ok) {
+                    throw new Error("Failed to retrieve lessons");
+                }
+
+                this.lessons = await response.json();
+            } catch (error) {
+                console.error(error);
+                alert("Unable to load lessons. Please refresh the page.");
+            }
         },
         async fetchTeachers() {
             const response = await fetch(API_URL + "/teachers");
@@ -185,6 +196,7 @@ const myApp = createApp({
         },
         async placeOrder() {
             if (this.canCheckout) {
+                this.isSubmitting = true;
                 try {
                     const order = {
                         name: this.customerName,
@@ -240,6 +252,9 @@ const myApp = createApp({
                 catch (error) {
                     console.error(error);
                     alert("Checkout could not be completed. Check before retrying.");
+                }
+                finally {
+                    this.isSubmitting = false;
                 }
             }
         },
