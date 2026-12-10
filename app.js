@@ -1,5 +1,5 @@
 const { createApp } = Vue;
-const API_URL = "http://localhost:3001";
+const API_URL = "https://m00867462-after-school.onrender.com";
 
 const myApp = createApp({
     data() {
