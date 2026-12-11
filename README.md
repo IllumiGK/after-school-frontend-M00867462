@@ -4,7 +4,7 @@ An after-school lesson booking application developed for the CST3144 Full Stack 
 
 ## Live Website
 
-[HERE](https://illumigk.github.io/after-school-frontend/)
+[HERE](https://illumigk.github.io/after-school-frontend-M00867462/)
 
 ## Technologies
 
@@ -12,7 +12,8 @@ An after-school lesson booking application developed for the CST3144 Full Stack 
 - CSS3
 - JavaScript
 - Vue.js 3
-- Font Awesome 4.7
+- Font Awesome
+- Fetch API
 
 ## Current Functionality
 
